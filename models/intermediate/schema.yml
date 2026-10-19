@@ -1,0 +1,7 @@
+version: 2
+
+models:
+  - name: int_repo_activity_hourly
+    description: "Hourly repo activity rollup — stars, forks, PRs, pushes per repo per hour"
+  - name: int_developer_activity
+    description: "Daily developer activity — commits, PRs, issues, reviews per actor per day"

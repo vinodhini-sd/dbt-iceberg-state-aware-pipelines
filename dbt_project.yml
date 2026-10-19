@@ -1,0 +1,19 @@
+name: github_insights
+version: '1.0.0'
+
+profile: github_insights
+
+model-paths: ["models"]
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  github_insights:
+    +materialized: dynamic_table
+    +snowflake_warehouse: VINO_XS
+    +on_configuration_change: apply
+    staging:
+      +target_lag: DOWNSTREAM
+    intermediate:
+      +target_lag: DOWNSTREAM
+    marts:
+      +target_lag: '5 minutes'

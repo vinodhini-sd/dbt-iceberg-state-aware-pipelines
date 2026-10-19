@@ -1,0 +1,23 @@
+name: Deploy dbt to prod
+
+on:
+  push:
+    branches: [main]
+    paths: ["models/**", "macros/**", "dbt_project.yml", "profiles.yml"]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PAT }}
+      SNOWFLAKE_ROLE: ACCOUNTADMIN
+      SNOWFLAKE_WAREHOUSE: VINO_XS
+    steps:
+      - uses: actions/checkout@v4
+      - uses: snowflakedb/snowflake-cli-action@v2.0
+        with:
+          default-config-file-path: ""
+      - name: Deploy main and run a build
+        run: snow sql -x -f ci/deploy_prod.sql

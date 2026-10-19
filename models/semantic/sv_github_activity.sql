@@ -79,6 +79,7 @@ AI_VERIFIED_QUERIES (
             {{ this }}
             DIMENSIONS repos.language
             METRICS activity.total_stars, activity.active_repos
+            WHERE repos.language IS NOT NULL AND repos.language <> ''Unknown''
         ) ORDER BY total_stars DESC LIMIT 10'
     ),
     activity_by_hour AS (

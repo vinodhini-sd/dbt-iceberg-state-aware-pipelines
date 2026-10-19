@@ -3,3 +3,19 @@ version: 2
 models:
   - name: stg_github_events
     description: "Cleaned GitHub events with extracted payload fields"
+    columns:
+      - name: EVENT_ID
+        data_tests: [not_null, unique]
+      - name: EVENT_TYPE
+        data_tests: [not_null]
+      - name: EVENT_HOUR
+        data_tests: [not_null]
+      - name: REPO_ID
+        data_tests: [not_null]
+  - name: stg_repo_metadata
+    description: "Repo metadata with topics flattened to a comma-separated string"
+    columns:
+      - name: REPO_ID
+        data_tests: [not_null, unique]
+      - name: LANGUAGE
+        data_tests: [not_null]

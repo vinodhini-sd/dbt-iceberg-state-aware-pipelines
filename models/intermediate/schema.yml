@@ -3,5 +3,19 @@ version: 2
 models:
   - name: int_repo_activity_hourly
     description: "Hourly repo activity rollup — stars, forks, PRs, pushes per repo per hour"
+    data_tests:
+      - unique:
+          column_name: "REPO_ID || '-' || EVENT_HOUR"
+    columns:
+      - name: REPO_ID
+        data_tests: [not_null]
+      - name: EVENT_HOUR
+        data_tests: [not_null]
   - name: int_developer_activity
     description: "Daily developer activity — commits, PRs, issues, reviews per actor per day"
+    data_tests:
+      - unique:
+          column_name: "ACTOR_ID || '-' || EVENT_DATE"
+    columns:
+      - name: ACTOR_ID
+        data_tests: [not_null]

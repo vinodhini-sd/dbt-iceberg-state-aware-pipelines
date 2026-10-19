@@ -5,5 +5,24 @@ models:
     description: "Top 500 trending repos ranked by composite score (stars*3 + forks*2 + PRs + issues)"
     config:
       refresh_mode: INCREMENTAL
+    columns:
+      - name: REPO_ID
+        data_tests: [not_null, unique]
   - name: mart_org_scoreboard
     description: "Top 1000 developers ranked by weighted activity score across all repos"
+    columns:
+      - name: DEVELOPER
+        data_tests: [not_null, unique]
+  - name: dim_repos
+    description: "Repo dimension: language, topics, license, owner type, AI flag"
+    columns:
+      - name: REPO_ID
+        data_tests: [not_null, unique]
+  - name: mart_repo_language_trends
+    description: "Hourly stars, forks, PRs and pushes by primary language"
+    data_tests:
+      - unique:
+          column_name: "LANGUAGE || '-' || EVENT_HOUR"
+    columns:
+      - name: LANGUAGE
+        data_tests: [not_null]

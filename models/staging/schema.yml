@@ -1,0 +1,5 @@
+version: 2
+
+models:
+  - name: stg_github_events
+    description: "Cleaned GitHub events with extracted payload fields"

@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: raw
+    database: VINO_GITHUB_INSIGHTS
+    schema: RAW
+    tables:
+      - name: github_events
+        description: "All GitHub public events from GH Archive"
+        columns:
+          - name: EVENT_ID
+            description: "Unique event identifier"
+          - name: EVENT_TYPE
+            description: "WatchEvent, PushEvent, ForkEvent, etc."
+          - name: CREATED_AT
+            description: "Event timestamp"

@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: mart_trending_repos
+    description: "Top 500 trending repos ranked by composite score (stars*3 + forks*2 + PRs + issues)"
+    config:
+      refresh_mode: INCREMENTAL
+  - name: mart_org_scoreboard
+    description: "Top 1000 developers ranked by weighted activity score across all repos"

@@ -17,6 +17,9 @@ jobs:
       SNOWFLAKE_WAREHOUSE: VINO_XS
       BRANCH: ${{ github.head_ref }}
     steps:
+      - name: Validate branch name (it is interpolated into SQL)
+        run: |
+          [[ "$BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "Unsupported branch name: $BRANCH"; exit 1; }
       - uses: actions/checkout@v4
       - uses: snowflakedb/snowflake-cli-action@v2.0
         with:

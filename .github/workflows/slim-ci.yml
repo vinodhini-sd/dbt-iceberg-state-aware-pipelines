@@ -1,0 +1,35 @@
+name: dbt Slim CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ["models/**", "macros/**", "dbt_project.yml", "profiles.yml"]
+
+jobs:
+  slim-ci:
+    runs-on: ubuntu-latest
+    env:
+      # Auth via repo secrets. Never commit credentials.
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PAT }}
+      SNOWFLAKE_ROLE: ACCOUNTADMIN
+      SNOWFLAKE_WAREHOUSE: VINO_XS
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: snowflakedb/snowflake-cli-action@v2.0
+        with:
+          default-config-file-path: ""
+      - name: Fetch PR branch into Snowflake
+        run: snow sql -x -q "ALTER GIT REPOSITORY VINO_GITHUB_INSIGHTS.GIT.DBT_ICEBERG_COCO_DEMO FETCH"
+      - name: Deploy PR branch as CI project
+        run: |
+          snow sql -x -q "CREATE OR REPLACE DBT PROJECT VINO_GITHUB_INSIGHTS.DBT_ICEBERG_CI.GITHUB_INSIGHTS_CI
+            FROM '@VINO_GITHUB_INSIGHTS.GIT.DBT_ICEBERG_COCO_DEMO/branches/${BRANCH}'
+            DBT_VERSION = '1.12.3'"
+      - name: Build changed models only (state:modified+ with defer to prod)
+        run: |
+          snow sql -x -q "EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.DBT_ICEBERG_CI.GITHUB_INSIGHTS_CI
+            ARGS = 'build --target ci --state ./imports/state --defer --select state:modified+'
+            IMPORTS = (SYSTEM\$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET('VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG') AS 'state')"

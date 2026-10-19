@@ -10,3 +10,13 @@ github_insights:
       database: VINO_GITHUB_INSIGHTS
       schema: DBT_ICEBERG_DEMO
       threads: 4
+    # Slim CI target: PR builds land here, unchanged upstream models defer to DBT_ICEBERG_DEMO
+    ci:
+      type: snowflake
+      account: ""
+      user: ""
+      role: ACCOUNTADMIN
+      warehouse: VINO_XS
+      database: VINO_GITHUB_INSIGHTS
+      schema: DBT_ICEBERG_CI
+      threads: 4

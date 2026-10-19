@@ -1,11 +1,3 @@
-{{
-  config(
-    materialized='dynamic_table',
-    target_lag='DOWNSTREAM',
-    snowflake_warehouse='VINO_XS'
-  )
-}}
-
 SELECT
     EVENT_ID,
     EVENT_TYPE,
@@ -17,8 +9,8 @@ SELECT
     SPLIT_PART(REPO_NAME, '/', 2)             AS SHORT_REPO_NAME,
     ORG_ID,
     ORG_LOGIN,
-    CREATED_AT,
-    DATE_TRUNC('hour', CREATED_AT)            AS EVENT_HOUR,
+    CREATED_AT::TIMESTAMP_NTZ(6)               AS CREATED_AT,
+    DATE_TRUNC('hour', CREATED_AT)::TIMESTAMP_NTZ(6) AS EVENT_HOUR,
     TO_DATE(CREATED_AT)                        AS EVENT_DATE,
     PAYLOAD,
     PAYLOAD:action::STRING                     AS PAYLOAD_ACTION,

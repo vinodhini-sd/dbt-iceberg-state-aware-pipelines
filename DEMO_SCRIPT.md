@@ -1,6 +1,6 @@
 # Level Up Your dbt Workflows With Snowflake CoCo — Demo Script
 
-40 minutes. Everything is pre-built. Each beat = play the CoCo recording (or show the PR diff), then show the result live in Snowsight.
+40 minutes. Everything is pre-built. Each beat = show the CoCo prompt and the PR diff, then show the result live in Snowsight.
 
 **Assets**
 - Repo: https://github.com/vinodhini-sd/dbt-iceberg-coco-demo (PRs #1–#5, stacked)
@@ -8,7 +8,6 @@
 - Prod: `VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO` · CI: `VINO_GITHUB_INSIGHTS.DBT_ICEBERG_CI`
 - dbt project object: `VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG` (dbt 1.12.3)
 - Agent: `VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_AGENT`
-- Recordings (real CoCo sessions, 3x speed, idle trimmed): `recordings/02-coco-extends-project.mp4`, `recordings/03-iceberg.mp4`, `recordings/05-semantic-view.mp4`
 - Data: GH Archive, 3.76M events, one day (2026-04-01 UTC). Keep questions to hours, not weeks.
 
 ---
@@ -38,9 +37,7 @@
 
 ## 3. CoCo improves the project (7 min) — PR #1
 
-**Recording:** `recordings/02-coco-extends-project.mp4` (about 8 min; scrub through the plan and the build)
-
-**CoCo prompts in the recording**
+**CoCo prompts**
 > What's in this dbt project and which raw tables does it read from?
 >
 > Add RAW.REPO_METADATA as a source, build a dim_repos model and an hourly language trends mart, and add tests to every model. Follow AGENTS.md.
@@ -56,7 +53,7 @@
   - 988 duplicate repo-hours: repo renames broke the grain
 - CoCo fixes each one (dedupe, filter, group by IDs + `MAX_BY` for names). Green build.
 
-**Pause on these moments in the recording**
+**What CoCo found**
 - Just from reading the SQL, CoCo flags that `mart_org_scoreboard` inflates totals (it joins developer-days to repo-hours before summing), and that trending double-counts contributors across hours.
 - Its verification pass finds `PAYLOAD` is NULL on all 3.76M raw rows, so merged-PR and push-size metrics are always 0. It flags this as an ingestion problem and doesn't hide it.
 - All of these are fixed in the final project (PR #4).
@@ -68,9 +65,7 @@
 
 ## 4. Iceberg — the main beat (10 min) — PR #2
 
-**Recording:** `recordings/03-iceberg.mp4` (about 6 min)
-
-**CoCo prompts in the recording**
+**CoCo prompts**
 > Switch the marts from dynamic tables to Snowflake-managed Iceberg tables using dbt's table and incremental materializations, and make the hourly activity fact incremental. Keep staging and intermediate as views.
 >
 > Deploy it, run dbt build and fix anything that fails. Then show me the Iceberg tables.
@@ -96,9 +91,9 @@ SHOW ICEBERG TABLES IN SCHEMA VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO;
 **Incremental proof**
 - Full build: 1,859,199 rows. Incremental run: merged 202,017 rows (last 2 hours only).
 
-**Real-world wrinkle (the best moment in the recording)**
+**Real-world wrinkle**
 - `table_format: iceberg` fails: dbt-snowflake always emits `BASE_LOCATION`, which Snowflake-managed storage rejects (dbt 1.9 and 1.12).
-- In the recording, CoCo searches the docs and finds a cleaner fix: set Iceberg as the schema's default table format, so plain dbt `table`/`incremental` models become Iceberg with no adapter config:
+- CoCo searched the docs and finds a cleaner fix: set Iceberg as the schema's default table format, so plain dbt `table`/`incremental` models become Iceberg with no adapter config:
 ```sql
 ALTER DATABASE VINO_GITHUB_INSIGHTS SET CATALOG = 'SNOWFLAKE';
 ALTER SCHEMA VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO SET DEFAULT_METADATA_WRITE_FORMAT = 'ICEBERG';
@@ -144,9 +139,7 @@ EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.DBT_ICEBERG_CI.GITHUB_INSIGHTS_CI
 
 ## 6. Semantic view and agent (7 min) — PR #4
 
-**Recording:** `recordings/05-semantic-view.mp4` (about 2.5 min)
-
-**CoCo prompts in the recording**
+**CoCo prompts**
 > Add a semantic view over the Iceberg activity fact and repo dimension, with metrics, synonyms and verified queries.
 >
 > Deploy it, run dbt build, then use the semantic view to find the AI repos with the most stars.
@@ -184,9 +177,8 @@ EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.DBT_ICEBERG_CI.GITHUB_INSIGHTS_CI
 
 | If this breaks | Do this |
 |---|---|
-| Recording won't play | Show the PR diff on GitHub |
 | Agent is slow or wrong | Run the verified query SQL directly against `SV_GITHUB_ACTIVITY` |
-| Snowsight is slow | Play the recording for that beat; raw `.cast` files replay with `asciinema play` |
+| Snowsight is slow | Show the PR diff and test output on GitHub |
 
 ## Reset before the session
 

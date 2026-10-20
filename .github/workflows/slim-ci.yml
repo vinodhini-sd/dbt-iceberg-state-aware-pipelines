@@ -2,18 +2,18 @@ name: dbt Slim CI
 
 on:
   pull_request:
-    branches: [main]
     paths: ["models/**", "macros/**", "dbt_project.yml", "profiles.yml"]
 
 jobs:
   slim-ci:
     runs-on: ubuntu-latest
     env:
-      # Auth via repo secrets. Never commit credentials.
+      # Key-pair auth for service user SVC_DBT_ICEBERG_CI (scoped role). Never commit credentials.
       SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
       SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
-      SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PAT }}
-      SNOWFLAKE_ROLE: ACCOUNTADMIN
+      SNOWFLAKE_AUTHENTICATOR: SNOWFLAKE_JWT
+      SNOWFLAKE_PRIVATE_KEY_RAW: ${{ secrets.SNOWFLAKE_PRIVATE_KEY_RAW }}
+      SNOWFLAKE_ROLE: DBT_ICEBERG_DEPLOYER_RL
       SNOWFLAKE_WAREHOUSE: VINO_XS
       BRANCH: ${{ github.head_ref }}
     steps:
@@ -30,7 +30,8 @@ jobs:
         run: |
           snow sql -x -q "CREATE OR REPLACE DBT PROJECT VINO_GITHUB_INSIGHTS.DBT_ICEBERG_CI.GITHUB_INSIGHTS_CI
             FROM '@VINO_GITHUB_INSIGHTS.GIT.DBT_ICEBERG_COCO_DEMO/branches/${BRANCH}'
-            DBT_VERSION = '1.12.3'"
+            DBT_VERSION = '1.12.3'
+            EXTERNAL_ACCESS_INTEGRATIONS = (DBT_ICEBERG_DEMO_DEPS_EAI)"
       - name: Build changed models only (state:modified+ with defer to prod)
         run: |
           snow sql -x -q "EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.DBT_ICEBERG_CI.GITHUB_INSIGHTS_CI

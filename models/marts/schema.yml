@@ -9,8 +9,10 @@ models:
   - name: mart_org_scoreboard
     description: "Top 1000 developers ranked by weighted activity score across all repos"
     columns:
-      - name: DEVELOPER
+      - name: ACTOR_ID
         data_tests: [not_null, unique]
+      - name: DEVELOPER
+        data_tests: [not_null]
   - name: dim_repos
     description: "Repo dimension: language, topics, license, owner type, AI flag"
     columns:

@@ -1,31 +1,36 @@
--- Developer scoreboard: top 1000 by weighted activity
+-- Developer scoreboard: top 1000 by weighted activity.
+-- Aggregate each source to one row per ACTOR_ID before joining, so nothing fans out.
+WITH dev AS (
+    SELECT
+        ACTOR_ID,
+        MAX_BY(ACTOR_LOGIN, EVENT_DATE)  AS DEVELOPER,
+        SUM(COMMITS)                     AS TOTAL_COMMITS,
+        SUM(PULL_REQUESTS)               AS TOTAL_PULL_REQUESTS,
+        SUM(ISSUE_EVENTS)                AS TOTAL_ISSUE_EVENTS,
+        SUM(COMMENTS_MADE)               AS TOTAL_COMMENTS,
+        SUM(PR_REVIEWS)                  AS TOTAL_REVIEWS,
+        SUM(TOTAL_EVENTS)                AS TOTAL_EVENTS
+    FROM {{ ref('int_developer_activity') }}
+    GROUP BY ACTOR_ID
+),
+repos AS (
+    SELECT ACTOR_ID, COUNT(DISTINCT REPO_ID) AS REPOS_CONTRIBUTED_TO
+    FROM {{ ref('stg_github_events') }}
+    GROUP BY ACTOR_ID
+)
 SELECT
-    d.ACTOR_LOGIN                                          AS DEVELOPER,
-    COUNT(DISTINCT r.REPO_NAME)                            AS REPOS_CONTRIBUTED_TO,
-    SUM(d.COMMITS)                                         AS TOTAL_COMMITS,
-    SUM(d.PULL_REQUESTS)                                   AS TOTAL_PULL_REQUESTS,
-    SUM(d.ISSUE_EVENTS)                                    AS TOTAL_ISSUE_EVENTS,
-    SUM(d.COMMENTS_MADE)                                   AS TOTAL_COMMENTS,
-    SUM(d.PR_REVIEWS)                                      AS TOTAL_REVIEWS,
-    SUM(d.TOTAL_EVENTS)                                    AS TOTAL_EVENTS,
-    -- Developer score: weighted activity
-    SUM(d.PULL_REQUESTS) * 3
-      + SUM(d.PR_REVIEWS) * 2
-      + SUM(d.COMMITS)
-      + SUM(d.ISSUE_EVENTS)                               AS DEVELOPER_SCORE,
-    RANK() OVER (
-        ORDER BY SUM(d.PULL_REQUESTS) * 3
-      + SUM(d.PR_REVIEWS) * 2
-      + SUM(d.COMMITS)
-      + SUM(d.ISSUE_EVENTS) DESC
-    ) AS DEVELOPER_RANK
-FROM {{ ref('int_developer_activity') }} d
-LEFT JOIN {{ ref('int_repo_activity_hourly') }} r
-    ON d.ACTOR_LOGIN = r.OWNER_NAME
-GROUP BY 1
-QUALIFY RANK() OVER (
-    ORDER BY SUM(d.PULL_REQUESTS) * 3
-      + SUM(d.PR_REVIEWS) * 2
-      + SUM(d.COMMITS)
-      + SUM(d.ISSUE_EVENTS) DESC
-) <= 1000
+    dev.ACTOR_ID,
+    dev.DEVELOPER,
+    repos.REPOS_CONTRIBUTED_TO,
+    dev.TOTAL_COMMITS,
+    dev.TOTAL_PULL_REQUESTS,
+    dev.TOTAL_ISSUE_EVENTS,
+    dev.TOTAL_COMMENTS,
+    dev.TOTAL_REVIEWS,
+    dev.TOTAL_EVENTS,
+    dev.TOTAL_PULL_REQUESTS * 3 + dev.TOTAL_REVIEWS * 2
+      + dev.TOTAL_COMMITS + dev.TOTAL_ISSUE_EVENTS        AS DEVELOPER_SCORE,
+    RANK() OVER (ORDER BY DEVELOPER_SCORE DESC)            AS DEVELOPER_RANK
+FROM dev
+JOIN repos ON dev.ACTOR_ID = repos.ACTOR_ID
+QUALIFY DEVELOPER_RANK <= 1000

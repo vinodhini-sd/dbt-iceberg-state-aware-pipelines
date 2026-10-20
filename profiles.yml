@@ -5,7 +5,7 @@ github_insights:
       type: snowflake
       account: ""
       user: ""
-      role: ACCOUNTADMIN
+      role: DBT_ICEBERG_DEPLOYER_RL
       warehouse: VINO_XS
       database: VINO_GITHUB_INSIGHTS
       schema: DBT_ICEBERG_DEMO
@@ -15,7 +15,7 @@ github_insights:
       type: snowflake
       account: ""
       user: ""
-      role: ACCOUNTADMIN
+      role: DBT_ICEBERG_DEPLOYER_RL
       warehouse: VINO_XS
       database: VINO_GITHUB_INSIGHTS
       schema: DBT_ICEBERG_CI

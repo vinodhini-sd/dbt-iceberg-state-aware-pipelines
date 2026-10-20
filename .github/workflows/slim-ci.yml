@@ -22,8 +22,6 @@ jobs:
           [[ "$BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "Unsupported branch name: $BRANCH"; exit 1; }
       - uses: actions/checkout@v4
       - uses: snowflakedb/snowflake-cli-action@v2.0
-        with:
-          default-config-file-path: ""
       - name: Fetch PR branch into Snowflake
         run: snow sql -x -q "ALTER GIT REPOSITORY VINO_GITHUB_INSIGHTS.GIT.DBT_ICEBERG_COCO_DEMO FETCH"
       - name: Deploy PR branch as CI project

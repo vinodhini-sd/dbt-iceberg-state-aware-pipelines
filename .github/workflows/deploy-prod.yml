@@ -18,7 +18,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: snowflakedb/snowflake-cli-action@v2.0
-        with:
-          default-config-file-path: ""
       - name: Deploy main and run a build
         run: snow sql -x -f ci/deploy_prod.sql

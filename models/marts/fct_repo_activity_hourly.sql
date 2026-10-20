@@ -18,10 +18,9 @@ SELECT
     STARS,
     FORKS,
     PULL_REQUESTS,
-    ISSUES_OPENED,
+    ISSUE_EVENTS,
     PUSHES,
     COMMENTS,
-    PRS_MERGED,
     UNIQUE_CONTRIBUTORS
 FROM {{ ref('int_repo_activity_hourly') }}
 {% if is_incremental() %}

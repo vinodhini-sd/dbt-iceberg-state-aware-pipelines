@@ -43,23 +43,24 @@ METRICS (
         WITH SYNONYMS = ('forks'),
     activity.total_pull_requests AS SUM(activity.PULL_REQUESTS)
         WITH SYNONYMS = ('prs', 'pull requests'),
-    activity.total_prs_merged AS SUM(activity.PRS_MERGED)
-        WITH SYNONYMS = ('merged prs'),
     activity.total_pushes AS SUM(activity.PUSHES)
         WITH SYNONYMS = ('pushes', 'commits pushed'),
+    activity.total_issue_events AS SUM(activity.ISSUE_EVENTS)
+        WITH SYNONYMS = ('issues', 'issue activity')
+        COMMENT = 'All IssuesEvent activity (opened, closed, edited). Opened vs closed is not available.',
     activity.total_events AS SUM(activity.TOTAL_EVENTS)
         WITH SYNONYMS = ('activity', 'events'),
     activity.active_repos AS COUNT(DISTINCT activity.REPO_ID)
         WITH SYNONYMS = ('number of repos', 'repo count'),
     activity.trending_score AS SUM(activity.STARS) * 3 + SUM(activity.FORKS) * 2
-                               + SUM(activity.PULL_REQUESTS) + SUM(activity.ISSUES_OPENED)
+                               + SUM(activity.PULL_REQUESTS) + SUM(activity.ISSUE_EVENTS)
         WITH SYNONYMS = ('trending', 'momentum')
-        COMMENT = 'stars*3 + forks*2 + PRs + issues'
+        COMMENT = 'stars*3 + forks*2 + PRs + issue events'
 )
 
 COMMENT = 'GitHub activity on Snowflake-managed Iceberg marts, built with dbt'
 
-AI_SQL_GENERATION 'The data covers a single day (2026-04-01 UTC). For "this week" or "recently", use all available data. Language, topics and AI flag exist only for enriched repos; when filtering on them, say results cover enriched repos only.'
+AI_SQL_GENERATION 'The data covers a single day (2026-04-01 UTC). For "this week" or "recently", use all available data. Language, topics and AI flag exist only for enriched repos; when filtering on them, say results cover enriched repos only. Merged-PR and opened-vs-closed detail is not available in this data; say so if asked.'
 
 AI_VERIFIED_QUERIES (
     ai_repos_most_stars AS (

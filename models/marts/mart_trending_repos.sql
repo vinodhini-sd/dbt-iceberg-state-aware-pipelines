@@ -1,15 +1,10 @@
-{{
-  config(
-    materialized='dynamic_table',
-    target_lag='5 minutes',
-    snowflake_warehouse='VINO_XS',
-    refresh_mode='INCREMENTAL'
-  )
-}}
-
 -- Trending repos ranked by composite score
--- The QUALIFY + RANK pattern here is intentional — it triggers DT insights
--- about non-top-level QUALIFY/RANK patterns
+WITH contributors AS (
+    -- Distinct actors per repo across the whole window (hourly counts can't be summed)
+    SELECT REPO_ID, COUNT(DISTINCT ACTOR_ID) AS TOTAL_CONTRIBUTORS
+    FROM {{ ref('stg_github_events') }}
+    GROUP BY REPO_ID
+)
 SELECT
     r.REPO_ID,
     MAX_BY(r.REPO_NAME, r.EVENT_HOUR)       AS REPO_NAME,
@@ -18,13 +13,14 @@ SELECT
     SUM(r.STARS)                AS TOTAL_STARS,
     SUM(r.FORKS)                AS TOTAL_FORKS,
     SUM(r.PULL_REQUESTS)        AS TOTAL_PRS,
-    SUM(r.ISSUES_OPENED)        AS TOTAL_ISSUES,
+    SUM(r.ISSUE_EVENTS)         AS TOTAL_ISSUE_EVENTS,
     SUM(r.PUSHES)               AS TOTAL_PUSHES,
-    SUM(r.UNIQUE_CONTRIBUTORS)  AS TOTAL_CONTRIBUTORS,
+    ANY_VALUE(c.TOTAL_CONTRIBUTORS) AS TOTAL_CONTRIBUTORS,
     SUM(r.TOTAL_EVENTS)         AS TOTAL_EVENTS,
     -- Composite trending score
-    SUM(r.STARS) * 3 + SUM(r.FORKS) * 2 + SUM(r.PULL_REQUESTS) + SUM(r.ISSUES_OPENED) AS TRENDING_SCORE,
-    RANK() OVER (ORDER BY SUM(r.STARS) * 3 + SUM(r.FORKS) * 2 + SUM(r.PULL_REQUESTS) + SUM(r.ISSUES_OPENED) DESC) AS TRENDING_RANK
+    SUM(r.STARS) * 3 + SUM(r.FORKS) * 2 + SUM(r.PULL_REQUESTS) + SUM(r.ISSUE_EVENTS) AS TRENDING_SCORE,
+    RANK() OVER (ORDER BY SUM(r.STARS) * 3 + SUM(r.FORKS) * 2 + SUM(r.PULL_REQUESTS) + SUM(r.ISSUE_EVENTS) DESC) AS TRENDING_RANK
 FROM {{ ref('int_repo_activity_hourly') }} r
+JOIN contributors c ON r.REPO_ID = c.REPO_ID
 GROUP BY r.REPO_ID
-QUALIFY RANK() OVER (ORDER BY SUM(r.STARS) * 3 + SUM(r.FORKS) * 2 + SUM(r.PULL_REQUESTS) + SUM(r.ISSUES_OPENED) DESC) <= 500
+QUALIFY RANK() OVER (ORDER BY SUM(r.STARS) * 3 + SUM(r.FORKS) * 2 + SUM(r.PULL_REQUESTS) + SUM(r.ISSUE_EVENTS) DESC) <= 500

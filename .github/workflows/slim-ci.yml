@@ -1,0 +1,37 @@
+name: dbt Slim CI
+
+on:
+  pull_request:
+    paths: ["models/**", "macros/**", "dbt_project.yml", "profiles.yml"]
+
+jobs:
+  slim-ci:
+    runs-on: ubuntu-latest
+    env:
+      # Key-pair auth for service user SVC_DBT_ICEBERG_CI (scoped role). Never commit credentials.
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      SNOWFLAKE_AUTHENTICATOR: SNOWFLAKE_JWT
+      SNOWFLAKE_PRIVATE_KEY_RAW: ${{ secrets.SNOWFLAKE_PRIVATE_KEY_RAW }}
+      SNOWFLAKE_ROLE: DBT_ICEBERG_DEPLOYER_RL
+      SNOWFLAKE_WAREHOUSE: VINO_XS
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - name: Validate branch name (it is interpolated into SQL)
+        run: |
+          [[ "$BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "Unsupported branch name: $BRANCH"; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: snowflakedb/snowflake-cli-action@v2.0
+      - name: Fetch PR branch into Snowflake
+        run: snow sql -x -q "ALTER GIT REPOSITORY VINO_GITHUB_INSIGHTS.GIT.DBT_ICEBERG_COCO_DEMO FETCH"
+      - name: Deploy PR branch as CI project
+        run: |
+          snow sql -x -q "CREATE OR REPLACE DBT PROJECT VINO_GITHUB_INSIGHTS.DBT_ICEBERG_CI.GITHUB_INSIGHTS_CI
+            FROM '@VINO_GITHUB_INSIGHTS.GIT.DBT_ICEBERG_COCO_DEMO/branches/${BRANCH}'
+            DBT_VERSION = '1.12.3'
+            EXTERNAL_ACCESS_INTEGRATIONS = (DBT_ICEBERG_DEMO_DEPS_EAI)"
+      - name: Build changed models only (state:modified+ with defer to prod)
+        run: |
+          snow sql -x -q "EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.DBT_ICEBERG_CI.GITHUB_INSIGHTS_CI
+            ARGS = 'build --target ci --state ./imports/state --defer --select state:modified+'
+            IMPORTS = (SYSTEM\$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET('VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG') AS 'state')"

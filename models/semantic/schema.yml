@@ -1,0 +1,5 @@
+version: 2
+
+models:
+  - name: sv_github_activity
+    description: "Semantic view over the Iceberg activity fact and repo dimension, for Cortex Analyst and agents"

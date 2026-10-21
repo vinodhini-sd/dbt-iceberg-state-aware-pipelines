@@ -1,11 +1,3 @@
-{{
-  config(
-    materialized='dynamic_table',
-    target_lag='5 minutes',
-    snowflake_warehouse='VINO_XS'
-  )
-}}
-
 -- One row per enriched repo: the descriptive dimension for activity facts
 SELECT
     REPO_ID,

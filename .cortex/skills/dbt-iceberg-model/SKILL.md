@@ -30,4 +30,5 @@ Repeatable workflow for marts in this project. Follow AGENTS.md for conventions.
 ## Gotchas
 - `table_format: iceberg` on Snowflake-managed storage needs `macros/snowflake_managed_iceberg.sql`: dbt-snowflake always emits `BASE_LOCATION`, which managed storage rejects.
 - After changing an incremental model's logic or columns, run with `--full-refresh`.
-- `RAW.GITHUB_EVENTS.PAYLOAD` is empty. Don't build metrics from payload fields.
+- Events come from `source('landing', 'github_events')` (`WEBINAR_LANDING.GITHUB_EVENTS`). It has no payload column; count by `EVENT_TYPE` instead.
+- Redeploy with `ALTER DBT PROJECT ... DEPLOY FROM`, not `CREATE OR REPLACE`: replacing the object deletes the run history that `state:`, `result:` and `source_status:` selectors need.

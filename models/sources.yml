@@ -1,12 +1,17 @@
 version: 2
 
 sources:
-  - name: raw
+  # GitHub events land here hourly. Freshness drives source_status:fresher+.
+  - name: landing
     database: VINO_GITHUB_INSIGHTS
-    schema: RAW
+    schema: WEBINAR_LANDING
     tables:
       - name: github_events
-        description: "All GitHub public events from GH Archive"
+        description: "GitHub public events from GH Archive, appended as each hourly file lands"
+        config:
+          loaded_at_field: INGESTED_AT
+          freshness:
+            warn_after: {count: 1, period: hour}
         columns:
           - name: EVENT_ID
             description: "Unique event identifier. Raw can contain duplicate loads; deduped in stg_github_events."
@@ -21,6 +26,11 @@ sources:
           - name: CREATED_AT
             description: "Event timestamp"
             data_tests: [not_null]
+
+  - name: raw
+    database: VINO_GITHUB_INSIGHTS
+    schema: RAW
+    tables:
       - name: repo_metadata
         description: "Repo metadata enriched from the GitHub REST API (language, topics, license)"
         columns:

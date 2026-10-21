@@ -1,188 +1,117 @@
 # Level Up Your dbt Workflows With Snowflake CoCo — Demo Script
 
-40 minutes. Everything is pre-built. Each beat = show the CoCo prompt and the PR diff, then show the result live in Snowsight.
+25 minutes, 4 sections, all from the Snowsight Workspace. Everything is pre-built; show the code, run the queries live.
 
-**Assets**
-- Repo: https://github.com/vinodhini-sd/dbt-iceberg-coco-demo (PRs #1–#5, stacked)
-- Workspace: `USER$VINOD.PUBLIC."dbt-iceberg-coco-demo"` (Git-synced)
-- Prod: `VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO` · CI: `VINO_GITHUB_INSIGHTS.DBT_ICEBERG_CI`
-- dbt project object: `VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG` (dbt 1.12.3)
-- Agent: `VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_AGENT`
+**Setup before you start**
+- Workspace: `USER$VINOD.PUBLIC."dbt-iceberg-coco-demo"` on `main` (Changes → Pull)
+- Morning of the demo, run once: `EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG ARGS = 'build';`
+- Tabs open: GitHub PR #5 (Slim CI run), the Agents UI on `GITHUB_INSIGHTS_AGENT`
 - Data: GH Archive, 3.76M events, one day (2026-04-01 UTC). Keep questions to hours, not weeks.
 
 ---
 
-## 1. Setup and the problem (3 min)
+## 1. dbt models that materialize as Iceberg tables (6 min)
 
-**Show**
-- `RAW.GITHUB_EVENTS` (3.76M rows) and `RAW.REPO_METADATA` (868 repos)
-- The `main` branch: a working dbt project with 5 models
+*Slides: dbt and Iceberg · Snowflake Managed Iceberg Tables*
 
-**Say**
-- "AI can write dbt code. The question is whether it's code you'd put in production."
-- "Today: one real project, from raw events to an AI agent, and CoCo does the work at every step."
+**Show in the Workspace**
+- `dbt_project.yml`, the marts block:
+  ```yaml
+  marts:
+    +materialized: table
+    +table_format: iceberg
+    +external_volume: SNOWFLAKE_MANAGED
+  ```
+- `models/marts/fct_repo_activity_hourly.sql`: `incremental` + `merge` + `unique_key`
 
----
-
-## 2. Giving CoCo context (5 min)
-
-**Show:** `AGENTS.md`
-
-**Say**
-- "This is how you get reproducible AI code. The rules live in the repo, not in someone's prompt."
-- Point at: tests required on every model, Iceberg for marts, Iceberg-safe types, read schemas before writing SQL.
-- "Every engineer and every agent gets the same conventions."
-
----
-
-## 3. CoCo improves the project (7 min) — PR #1
-
-**CoCo prompts**
-> What's in this dbt project and which raw tables does it read from?
->
-> Add RAW.REPO_METADATA as a source, build a dim_repos model and an hourly language trends mart, and add tests to every model. Follow AGENTS.md.
->
-> Deploy it and run dbt build. Fix anything that fails.
-
-**Show**
-- CoCo running DESCRIBE on the raw tables before writing SQL
-- New files: `stg_repo_metadata`, `dim_repos`, `mart_repo_language_trends`, schema.yml tests
-- The first `dbt build` **fails**, and that's the point:
-  - 32 duplicate raw events (double ingestion)
-  - 177 events with a null REPO_ID
-  - 988 duplicate repo-hours: repo renames broke the grain
-- CoCo fixes each one (dedupe, filter, group by IDs + `MAX_BY` for names). Green build.
-
-**What CoCo found**
-- Just from reading the SQL, CoCo flags that `mart_org_scoreboard` inflates totals (it joins developer-days to repo-hours before summing), and that trending double-counts contributors across hours.
-- Its verification pass finds `PAYLOAD` is NULL on all 3.76M raw rows, so merged-PR and push-size metrics are always 0. It flags this as an ingestion problem and doesn't hide it.
-- All of these are fixed in the final project (PR #4).
-
-**Say**
-- "The tests CoCo added found real bugs in a pipeline that was already 'working'. That's what high-quality AI code means."
-
----
-
-## 4. Iceberg — the main beat (10 min) — PR #2
-
-**CoCo prompts**
-> Switch the marts from dynamic tables to Snowflake-managed Iceberg tables using dbt's table and incremental materializations, and make the hourly activity fact incremental. Keep staging and intermediate as views.
->
-> Deploy it, run dbt build and fix anything that fails. Then show me the Iceberg tables.
-
-**Show the config**
-```yaml
-marts:
-  +materialized: table
-  +table_format: iceberg
-  +external_volume: SNOWFLAKE_MANAGED
-```
-```sql
-{{ config(materialized='incremental', table_format='iceberg',
-          unique_key=['REPO_ID', 'EVENT_HOUR'], incremental_strategy='merge') }}
-```
-
-**Run live**
+**Run**
 ```sql
 SHOW ICEBERG TABLES IN SCHEMA VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO;
 ```
-- 5 tables, `external_volume_name = SNOWFLAKE_MANAGED`, `catalog_name = SNOWFLAKE`, Iceberg format v2
-
-**Incremental proof**
-- Full build: 1,859,199 rows. Incremental run: merged 202,017 rows (last 2 hours only).
-
-**Real-world wrinkle**
-- `table_format: iceberg` fails: dbt-snowflake always emits `BASE_LOCATION`, which Snowflake-managed storage rejects (dbt 1.9 and 1.12).
-- CoCo searched the docs and finds a cleaner fix: set Iceberg as the schema's default table format, so plain dbt `table`/`incremental` models become Iceberg with no adapter config:
-```sql
-ALTER DATABASE VINO_GITHUB_INSIGHTS SET CATALOG = 'SNOWFLAKE';
-ALTER SCHEMA VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO SET DEFAULT_METADATA_WRITE_FORMAT = 'ICEBERG';
-```
-- The repo shows the other route, an explicit per-model config plus a small macro override (`macros/snowflake_managed_iceberg.sql`). Both produce Snowflake-managed Iceberg.
-- Talking point: "Two working patterns, and CoCo found the docs-backed one by itself."
+- 6 tables, `external_volume_name = SNOWFLAKE_MANAGED`, `catalog_name = SNOWFLAKE`
+- Incremental runs merge ~202K rows (last 2 hours), not the full 1.86M
 
 **Say**
-- "Your dbt output is open Iceberg. Any engine can read it, Snowflake governs it, and there's no separate lake compute layer to run."
-- "This is the pattern we recommend: dbt + Snowflake-managed Iceberg."
+- "Same openness — any Iceberg REST engine can read it. None of the ops tax: no compaction, snapshot expiry or orphan cleanup jobs."
+- Real-world note: on managed storage, dbt-snowflake emits `BASE_LOCATION`, which is rejected. Fix is a small macro (`macros/snowflake_managed_iceberg.sql`), or one schema setting: `DEFAULT_METADATA_WRITE_FORMAT = 'ICEBERG'`.
 
 ---
 
-## 5. Running it in Snowflake (6 min) — PR #3
+## 2. dbt and state-aware orchestration (6 min)
+
+*Slides: DBT PROJECT Object · Results Stage · Putting it all together*
+
+**Run**
+```sql
+-- The project object deploys straight from Git and records the commit
+SHOW DBT PROJECTS IN SCHEMA VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO;
+
+-- Artifacts from the last good prod run, from the results stage
+SELECT SYSTEM$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET(
+  'VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG');
+```
+
+**Live in the Workspace**
+1. Make a one-line change, e.g. in `models/marts/mart_trending_repos.sql` add `COUNT(*) AS ACTIVE_HOURS,` below `SHORT_REPO_NAME` (without a change, `state:modified+` selects nothing).
+2. Run dbt → Advanced options → **Defer to Production** → pick `VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG`.
+3. Args: `build --target ci --select state:modified+`. **Always `--target ci`** — the default `dev` target writes to the prod schema.
+4. Result: only `mart_trending_repos` + its tests build, into `DBT_ICEBERG_CI`; upstream refs resolve to prod. The Workspace generates the "State-Aware + Deferral" SQL from the slide.
+5. Discard the change afterwards (Changes → Revert).
+
+**Show GitHub PR #5** (one-line change): the Slim CI run built **1 model + 2 tests**, upstream refs resolved to prod. Runs as a key-pair service user with a scoped role.
+
+**Mention:** hourly task `REFRESH_GITHUB_INSIGHTS` runs `EXECUTE DBT PROJECT`. Dynamic Tables are also supported (`DBT_DT_DEMO` is the same project as DTs).
+
+---
+
+## 3. dbt and semantic views (6 min)
+
+*Slides: Semantic Views · dbt_semantic_view · Apache Ossie*
 
 **Show**
-- The dbt project object deploys straight from Git:
-```sql
-CREATE OR REPLACE DBT PROJECT VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG
-  FROM '@VINO_GITHUB_INSIGHTS.GIT.DBT_ICEBERG_COCO_DEMO/branches/main'
-  DBT_VERSION = '1.12.3';
-```
-- Task `REFRESH_GITHUB_INSIGHTS`: hourly `EXECUTE DBT PROJECT ... ARGS = 'build'`
+- `models/semantic/sv_github_activity.sql` (Model 1 — create SV): `materialized='semantic_view'`, tables + relationship, dimensions with synonyms, 8 metrics, `AI_SQL_GENERATION`, 3 verified queries
+- `models/marts/mart_ai_repo_leaderboard.sql` (Model 2 — consume SV): a dbt model that selects `FROM SEMANTIC_VIEW({{ ref('sv_github_activity') }} ...)`, so it reuses the governed metric definitions
 
-**Slim CI (PR #5, a one-line change that adds STAR_SHARE)**
-- Open the green GitHub Actions run on PR #5
+**Run**
 ```sql
-EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.DBT_ICEBERG_CI.GITHUB_INSIGHTS_CI
-  ARGS = 'build --target ci --state ./imports/state --defer --select state:modified+'
-  IMPORTS = (SYSTEM$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET(
-    'VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG') AS 'state');
+SELECT * FROM VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.MART_AI_REPO_LEADERBOARD
+ORDER BY TOTAL_STARS DESC LIMIT 5;
 ```
-- Result: **3 of 40 nodes** built (1 model + 2 tests). Upstream `ref()` resolved to prod `DBT_ICEBERG_DEMO`.
 
-**Quick mention (1 min): Dynamic Tables**
-- Show `VINO_GITHUB_INSIGHTS.DBT_DT_DEMO`: the same project materialized as Dynamic Tables. Also supported; not today's focus.
+**Ask the agent** (`GITHUB_INSIGHTS_AGENT`): "Which AI repos gained the most stars this week?"
+- Expected: affaan-m/everything-claude-code (548), Yeachan-Heo/oh-my-claudecode (248), JackChen-me/open-multi-agent (229). It notes the data is one day.
 
 **Say**
-- "Prod artifacts come straight from the project object. No artifact bucket to maintain."
-- "CI runs as a key-pair service user with a scoped role, not ACCOUNTADMIN."
+- "Semantic layer inside the platform: governed, RBAC, DR, same answer from any surface."
+- dbt 1.12 also writes an Ossie document artifact (`osi_document.json`) for portability.
 
 ---
 
-## 6. Semantic view and agent (7 min) — PR #4
+## 4. Reproducible data products with CoCo (6 min)
 
-**CoCo prompts**
-> Add a semantic view over the Iceberg activity fact and repo dimension, with metrics, synonyms and verified queries.
->
-> Deploy it, run dbt build, then use the semantic view to find the AI repos with the most stars.
+*Slides: Best Practices · Reproducibility · Plugins · Skills Deep Dive · Catalog*
 
-**Show**
-- `models/semantic/sv_github_activity.sql`: tables, relationship, dimensions, 8 metrics, `AI_SQL_GENERATION`, 3 verified queries
-- It's a dbt model (`materialized='semantic_view'`), versioned with the pipeline
-- Mention: dbt 1.12 also writes an OSI (Open Semantic Interchange) document artifact for portability
+**Show the three layers from the slide**
+- **AGENTS.md** — "what we always do": tests on every model, Iceberg for marts, read schemas first
+- **Skill** — `.cortex/skills/dbt-iceberg-model/SKILL.md`: frontmatter + steps + gotchas. This project's repeatable workflow for adding a mart, checked into the repo so every engineer and agent gets it.
+- **Catalog** — `cortex skill find dbt` / `cortex plugin find dbt`
 
-**Live: ask the agent**
-1. "Which AI repos gained the most stars this week?"
-   - Expected: affaan-m/everything-claude-code (548), Yeachan-Heo/oh-my-claudecode (248), JackChen-me/open-multi-agent (229). It notes the data is one day, not a week.
-2. Backup: "What was the busiest hour on GitHub?" → 06:00 UTC, 162,744 events
-3. Bonus story: "Which orgs had the most merged PRs?"
-   - The agent says merged-PR data isn't available and falls back to total PRs (microsoft 875).
-   - Story: on the first try it returned all zeros. That's how we found the raw PAYLOAD was empty, and why those metrics were removed.
+**Live (optional, low risk):** in CoCo, ask: *"$dbt-iceberg-model — what would you need to add a mart for top orgs by stars?"* It answers from the skill without changing anything.
 
-**Say**
-- "One governed definition, used by dbt, BI and AI agents."
-- "The agent was good enough to tell us the data was wrong. That's the semantic layer earning its place."
+**Story**
+- CoCo's tests caught real bugs in a "working" pipeline: duplicate raw events, repo renames breaking grain, a scoreboard join that inflated totals, and an empty raw `PAYLOAD`. "Anyone can get an agent to produce a result. Professionals ensure the right result, every time."
+- "Agents should not make changes directly in production" — CoCo works in branches and PRs; CI deploys.
 
 ---
 
-## 7. Wrap (2 min)
+## Wrap (1 min)
 
-- CoCo writes the code → dbt builds Iceberg → Snowflake runs and tests it → the semantic view adds meaning → agents answer
-- Three things to remember:
-  1. CoCo produces trustworthy code when you give it context (AGENTS.md + tests)
-  2. dbt + Snowflake-managed Iceberg is the recommended pattern
-  3. Semantic views make the pipeline usable by AI agents
-
----
+Iceberg storage → state-aware runs → governed semantic layer → reproducible with CoCo. Point to the Data Engineering with CoCo guide on the last slide.
 
 ## Backup plan
 
 | If this breaks | Do this |
 |---|---|
-| Agent is slow or wrong | Run the verified query SQL directly against `SV_GITHUB_ACTIVITY` |
-| Snowsight is slow | Show the PR diff and test output on GitHub |
-
-## Reset before the session
-
-```sql
--- Re-run prod so Slim CI has fresh artifacts (they expire after 7 days)
-EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG ARGS = 'build';
-```
+| Workspace defer run is slow | Show the green Slim CI run on PR #5 instead |
+| Agent is slow or wrong | Run `MART_AI_REPO_LEADERBOARD` or the verified query SQL directly |
+| Snowsight is slow | Show the PR diffs on GitHub |

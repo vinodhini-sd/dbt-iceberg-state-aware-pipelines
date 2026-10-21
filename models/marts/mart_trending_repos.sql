@@ -19,6 +19,8 @@ SELECT
     SUM(r.TOTAL_EVENTS)         AS TOTAL_EVENTS,
     -- Composite trending score
     SUM(r.STARS) * 3 + SUM(r.FORKS) * 2 + SUM(r.PULL_REQUESTS) + SUM(r.ISSUE_EVENTS) AS TRENDING_SCORE,
+    -- New: share of activity that is stars, to separate hype from real development
+    DIV0(SUM(r.STARS), SUM(r.TOTAL_EVENTS))  AS STAR_SHARE,
     RANK() OVER (ORDER BY SUM(r.STARS) * 3 + SUM(r.FORKS) * 2 + SUM(r.PULL_REQUESTS) + SUM(r.ISSUE_EVENTS) DESC) AS TRENDING_RANK
 FROM {{ ref('int_repo_activity_hourly') }} r
 JOIN contributors c ON r.REPO_ID = c.REPO_ID

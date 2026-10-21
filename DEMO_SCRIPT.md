@@ -4,8 +4,8 @@
 
 **Setup before you start**
 - Workspace: `USER$VINOD.PUBLIC."dbt-iceberg-coco-demo"` on `main` (Changes → Pull)
-- Morning of the demo, run once: `EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG ARGS = 'build';`
-- Tabs open: GitHub PR #5 (Slim CI run), the Agents UI on `GITHUB_INSIGHTS_AGENT`
+- Morning of the demo, run once: `EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS ARGS = 'build';`
+- Tabs open: GitHub PR #5 (Slim CI run), the Agents UI on `WEBINAR_DBT_GITHUB_INSIGHTS_AGENT`
 - Data: GH Archive, 3.76M events, one day (2026-04-01 UTC). Keep questions to hours, not weeks.
 
 ---
@@ -26,7 +26,7 @@
 
 **Run**
 ```sql
-SHOW ICEBERG TABLES IN SCHEMA VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO;
+SHOW ICEBERG TABLES IN SCHEMA VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS;
 ```
 - 6 tables, `external_volume_name = SNOWFLAKE_MANAGED`, `catalog_name = SNOWFLAKE`
 - Incremental runs merge ~202K rows (last 2 hours), not the full 1.86M
@@ -44,18 +44,18 @@ SHOW ICEBERG TABLES IN SCHEMA VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO;
 **Run**
 ```sql
 -- The project object deploys straight from Git and records the commit
-SHOW DBT PROJECTS IN SCHEMA VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO;
+SHOW DBT PROJECTS IN SCHEMA VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS;
 
 -- Artifacts from the last good prod run, from the results stage
 SELECT SYSTEM$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET(
-  'VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG');
+  'VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS');
 ```
 
 **Live in the Workspace**
 1. Make a one-line change, e.g. in `models/marts/mart_trending_repos.sql` add `COUNT(*) AS ACTIVE_HOURS,` below `SHORT_REPO_NAME` (without a change, `state:modified+` selects nothing).
-2. Run dbt → Advanced options → **Defer to Production** → pick `VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG`.
+2. Run dbt → Advanced options → **Defer to Production** → pick `VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS`.
 3. Args: `build --target ci --select state:modified+`. **Always `--target ci`** — the default `dev` target writes to the prod schema.
-4. Result: only `mart_trending_repos` + its tests build, into `DBT_ICEBERG_CI`; upstream refs resolve to prod. The Workspace generates the "State-Aware + Deferral" SQL from the slide.
+4. Result: only `mart_trending_repos` + its tests build, into `WEBINAR_DBT_GITHUB_INSIGHTS_CI`; upstream refs resolve to prod. The Workspace generates the "State-Aware + Deferral" SQL from the slide.
 5. Discard the change afterwards (Changes → Revert).
 
 **Show GitHub PR #5** (one-line change): the Slim CI run built **1 model + 2 tests**, upstream refs resolved to prod. Runs as a key-pair service user with a scoped role.
@@ -74,11 +74,11 @@ SELECT SYSTEM$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET(
 
 **Run**
 ```sql
-SELECT * FROM VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.MART_AI_REPO_LEADERBOARD
+SELECT * FROM VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS.MART_AI_REPO_LEADERBOARD
 ORDER BY TOTAL_STARS DESC LIMIT 5;
 ```
 
-**Ask the agent** (`GITHUB_INSIGHTS_AGENT`): "Which AI repos gained the most stars this week?"
+**Ask the agent** (`WEBINAR_DBT_GITHUB_INSIGHTS_AGENT`): "Which AI repos gained the most stars this week?"
 - Expected: affaan-m/everything-claude-code (548), Yeachan-Heo/oh-my-claudecode (248), JackChen-me/open-multi-agent (229). It notes the data is one day.
 
 **Say**

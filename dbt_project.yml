@@ -1,7 +1,7 @@
-name: github_insights
+name: webinar_dbt_github_insights
 version: '1.0.0'
 
-profile: github_insights
+profile: webinar_dbt_github_insights
 
 model-paths: ["models"]
 clean-targets: ["target", "dbt_packages"]
@@ -10,7 +10,7 @@ flags:
   enable_iceberg_materializations: true
 
 models:
-  github_insights:
+  webinar_dbt_github_insights:
     +snowflake_warehouse: VINO_XS
     staging:
       +materialized: view

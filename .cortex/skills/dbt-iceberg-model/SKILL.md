@@ -1,6 +1,6 @@
 ---
 name: dbt-iceberg-model
-description: Add or change a mart in the github_insights dbt project as a Snowflake-managed Iceberg table, with tests, deployed and built in Snowflake. Use when asked to add a mart, fact, or dimension, or to convert a model to Iceberg, in this repo.
+description: Add or change a mart in the webinar_dbt_github_insights dbt project as a Snowflake-managed Iceberg table, with tests, deployed and built in Snowflake. Use when asked to add a mart, fact, or dimension, or to convert a model to Iceberg, in this repo.
 ---
 
 # dbt Iceberg Model
@@ -19,13 +19,13 @@ Repeatable workflow for marts in this project. Follow AGENTS.md for conventions.
 4. **Deploy and build in Snowflake, never locally:**
    ```sql
    ALTER GIT REPOSITORY VINO_GITHUB_INSIGHTS.GIT.DBT_ICEBERG_COCO_DEMO FETCH;
-   EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.DBT_ICEBERG_CI.GITHUB_INSIGHTS_CI
+   EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS_CI.WEBINAR_DBT_GITHUB_INSIGHTS_CI
      ARGS = 'build --target ci --state ./imports/state --defer --select state:modified+'
      IMPORTS = (SYSTEM$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET(
-       'VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG') AS 'state');
+       'VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS') AS 'state');
    ```
-   Work on a feature branch; CI builds into `DBT_ICEBERG_CI`. Never write to prod (`DBT_ICEBERG_DEMO`) directly.
-5. **Verify** with `SHOW ICEBERG TABLES IN SCHEMA VINO_GITHUB_INSIGHTS.DBT_ICEBERG_CI` and a row-count spot check against the upstream model.
+   Work on a feature branch; CI builds into `WEBINAR_DBT_GITHUB_INSIGHTS_CI`. Never write to prod (`WEBINAR_DBT_GITHUB_INSIGHTS`) directly.
+5. **Verify** with `SHOW ICEBERG TABLES IN SCHEMA VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS_CI` and a row-count spot check against the upstream model.
 
 ## Gotchas
 - `table_format: iceberg` on Snowflake-managed storage needs `macros/snowflake_managed_iceberg.sql`: dbt-snowflake always emits `BASE_LOCATION`, which managed storage rejects.

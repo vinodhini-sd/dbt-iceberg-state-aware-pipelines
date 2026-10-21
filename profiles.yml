@@ -1,4 +1,4 @@
-github_insights:
+webinar_dbt_github_insights:
   target: dev
   outputs:
     dev:
@@ -8,9 +8,9 @@ github_insights:
       role: DBT_ICEBERG_DEPLOYER_RL
       warehouse: VINO_XS
       database: VINO_GITHUB_INSIGHTS
-      schema: DBT_ICEBERG_DEMO
+      schema: WEBINAR_DBT_GITHUB_INSIGHTS
       threads: 4
-    # Slim CI target: PR builds land here, unchanged upstream models defer to DBT_ICEBERG_DEMO
+    # Slim CI target: PR builds land here, unchanged upstream models defer to WEBINAR_DBT_GITHUB_INSIGHTS
     ci:
       type: snowflake
       account: ""
@@ -18,5 +18,5 @@ github_insights:
       role: DBT_ICEBERG_DEPLOYER_RL
       warehouse: VINO_XS
       database: VINO_GITHUB_INSIGHTS
-      schema: DBT_ICEBERG_CI
+      schema: WEBINAR_DBT_GITHUB_INSIGHTS_CI
       threads: 4

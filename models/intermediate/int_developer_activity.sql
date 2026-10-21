@@ -1,11 +1,3 @@
-{{
-  config(
-    materialized='dynamic_table',
-    target_lag='DOWNSTREAM',
-    snowflake_warehouse='VINO_XS'
-  )
-}}
-
 -- Grain: one row per ACTOR_ID per day. Logins can change mid-day, so take the latest.
 SELECT
     ACTOR_ID,

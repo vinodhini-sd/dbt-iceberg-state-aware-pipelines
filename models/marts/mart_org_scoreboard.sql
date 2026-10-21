@@ -1,14 +1,4 @@
-{{
-  config(
-    materialized='dynamic_table',
-    target_lag='5 minutes',
-    snowflake_warehouse='VINO_XS'
-  )
-}}
-
--- Org-level scoreboard with top-level aggregates over a join
--- The top-level aggregation pattern triggers DT insights about
--- non-top-level aggregates that can be decomposed for better incrementality
+-- Developer scoreboard: top 1000 by weighted activity
 SELECT
     d.ACTOR_LOGIN                                          AS DEVELOPER,
     COUNT(DISTINCT r.REPO_NAME)                            AS REPOS_CONTRIBUTED_TO,

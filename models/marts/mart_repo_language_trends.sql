@@ -1,11 +1,3 @@
-{{
-  config(
-    materialized='dynamic_table',
-    target_lag='5 minutes',
-    snowflake_warehouse='VINO_XS'
-  )
-}}
-
 -- Hourly activity by primary language, for enriched repos only
 SELECT
     d.LANGUAGE,

@@ -6,14 +6,18 @@ profile: github_insights
 model-paths: ["models"]
 clean-targets: ["target", "dbt_packages"]
 
+flags:
+  enable_iceberg_materializations: true
+
 models:
   github_insights:
-    +materialized: dynamic_table
     +snowflake_warehouse: VINO_XS
-    +on_configuration_change: apply
     staging:
-      +target_lag: DOWNSTREAM
+      +materialized: view
     intermediate:
-      +target_lag: DOWNSTREAM
+      +materialized: view
     marts:
-      +target_lag: '5 minutes'
+      # Snowflake-managed Iceberg: open format, storage managed by Snowflake
+      +materialized: table
+      +table_format: iceberg
+      +external_volume: SNOWFLAKE_MANAGED

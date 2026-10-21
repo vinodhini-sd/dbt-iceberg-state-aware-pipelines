@@ -1,11 +1,3 @@
-{{
-  config(
-    materialized='dynamic_table',
-    target_lag='DOWNSTREAM',
-    snowflake_warehouse='VINO_XS'
-  )
-}}
-
 SELECT
     REPO_ID,
     REPO_NAME,

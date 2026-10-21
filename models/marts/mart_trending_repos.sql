@@ -1,15 +1,4 @@
-{{
-  config(
-    materialized='dynamic_table',
-    target_lag='5 minutes',
-    snowflake_warehouse='VINO_XS',
-    refresh_mode='INCREMENTAL'
-  )
-}}
-
 -- Trending repos ranked by composite score
--- The QUALIFY + RANK pattern here is intentional — it triggers DT insights
--- about non-top-level QUALIFY/RANK patterns
 SELECT
     r.REPO_ID,
     MAX_BY(r.REPO_NAME, r.EVENT_HOUR)       AS REPO_NAME,

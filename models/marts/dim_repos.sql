@@ -12,5 +12,7 @@ SELECT
     IS_FORK,
     STARGAZERS_COUNT,
     FORKS_COUNT,
-    REPO_CREATED_AT
+    REPO_CREATED_AT,
+    -- New: how old the repo was on the day of activity (2026-04-01)
+    DATEDIFF('day', REPO_CREATED_AT, '2026-04-01'::DATE) AS REPO_AGE_DAYS
 FROM {{ ref('stg_repo_metadata') }}

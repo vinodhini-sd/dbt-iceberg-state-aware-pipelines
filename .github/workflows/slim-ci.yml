@@ -23,11 +23,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: snowflakedb/snowflake-cli-action@v2.0
       - name: Fetch PR branch into Snowflake
-        run: snow sql -x -q "ALTER GIT REPOSITORY VINO_GITHUB_INSIGHTS.GIT.DBT_ICEBERG_COCO_DEMO FETCH"
+        run: snow sql -x -q "ALTER GIT REPOSITORY VINO_GITHUB_INSIGHTS.GIT.WEBINAR_DBT_GITHUB_INSIGHTS FETCH"
       - name: Deploy PR branch as CI project
         run: |
           snow sql -x -q "CREATE OR REPLACE DBT PROJECT VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS_CI.WEBINAR_DBT_GITHUB_INSIGHTS_CI
-            FROM '@VINO_GITHUB_INSIGHTS.GIT.DBT_ICEBERG_COCO_DEMO/branches/${BRANCH}'
+            FROM '@VINO_GITHUB_INSIGHTS.GIT.WEBINAR_DBT_GITHUB_INSIGHTS/branches/${BRANCH}'
             DBT_VERSION = '1.12.3'
             EXTERNAL_ACCESS_INTEGRATIONS = (DBT_ICEBERG_DEMO_DEPS_EAI)"
       - name: Build changed models only (state:modified+ with defer to prod)

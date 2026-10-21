@@ -1,4 +1,4 @@
-# AGENTS.md — github_insights dbt project
+# AGENTS.md — webinar_dbt_github_insights dbt project
 
 Conventions for anyone (human or AI) changing this project.
 

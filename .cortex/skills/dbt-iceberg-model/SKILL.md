@@ -18,7 +18,7 @@ Repeatable workflow for marts in this project. Follow AGENTS.md for conventions.
 3. **Add tests in `models/marts/schema.yml`.** `not_null` + `unique` on the grain (use a concatenated expression for composite keys), plus a model description.
 4. **Deploy and build in Snowflake, never locally:**
    ```sql
-   ALTER GIT REPOSITORY VINO_GITHUB_INSIGHTS.GIT.DBT_ICEBERG_COCO_DEMO FETCH;
+   ALTER GIT REPOSITORY VINO_GITHUB_INSIGHTS.GIT.WEBINAR_DBT_GITHUB_INSIGHTS FETCH;
    EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS_CI.WEBINAR_DBT_GITHUB_INSIGHTS_CI
      ARGS = 'build --target ci --state ./imports/state --defer --select state:modified+'
      IMPORTS = (SYSTEM$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET(

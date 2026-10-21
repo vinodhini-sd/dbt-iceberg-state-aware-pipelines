@@ -7,7 +7,14 @@ models:
       - name: EVENT_ID
         data_tests: [not_null, unique]
       - name: EVENT_TYPE
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - accepted_values:
+              name: accepted_event_types
+              arguments:
+                values: ['CommitCommentEvent', 'CreateEvent', 'DeleteEvent', 'DiscussionEvent', 'ForkEvent', 'GollumEvent',
+                         'IssueCommentEvent', 'IssuesEvent', 'MemberEvent', 'PublicEvent', 'PullRequestEvent',
+                         'PullRequestReviewCommentEvent', 'PullRequestReviewEvent', 'PushEvent', 'ReleaseEvent', 'WatchEvent']
       - name: EVENT_HOUR
         data_tests: [not_null]
       - name: REPO_ID

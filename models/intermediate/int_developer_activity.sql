@@ -6,9 +6,10 @@
   )
 }}
 
+-- Grain: one row per ACTOR_ID per day. Logins can change mid-day, so take the latest.
 SELECT
     ACTOR_ID,
-    ACTOR_LOGIN,
+    MAX_BY(ACTOR_LOGIN, CREATED_AT)                               AS ACTOR_LOGIN,
     EVENT_DATE,
     COUNT_IF(EVENT_TYPE = 'PushEvent')                            AS COMMITS,
     SUM(CASE WHEN EVENT_TYPE = 'PushEvent' THEN COALESCE(PUSH_SIZE, 0) ELSE 0 END) AS TOTAL_PUSH_SIZE,
@@ -20,4 +21,4 @@ SELECT
     COUNT(DISTINCT REPO_ID)                                       AS REPOS_TOUCHED,
     COUNT(*)                                                      AS TOTAL_EVENTS
 FROM {{ ref('stg_github_events') }}
-GROUP BY 1, 2, 3
+GROUP BY ACTOR_ID, EVENT_DATE

@@ -9,8 +9,21 @@ sources:
         description: "All GitHub public events from GH Archive"
         columns:
           - name: EVENT_ID
-            description: "Unique event identifier"
+            description: "Unique event identifier. Raw can contain duplicate loads; deduped in stg_github_events."
+            data_tests:
+              - not_null
+              - unique:
+                  config:
+                    severity: warn
           - name: EVENT_TYPE
             description: "WatchEvent, PushEvent, ForkEvent, etc."
+            data_tests: [not_null]
           - name: CREATED_AT
             description: "Event timestamp"
+            data_tests: [not_null]
+      - name: repo_metadata
+        description: "Repo metadata enriched from the GitHub REST API (language, topics, license)"
+        columns:
+          - name: REPO_ID
+            description: "GitHub repo ID"
+            data_tests: [not_null, unique]

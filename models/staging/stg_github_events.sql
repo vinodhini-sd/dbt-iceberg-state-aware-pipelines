@@ -14,7 +14,7 @@ SELECT
     TO_DATE(CREATED_AT)                        AS EVENT_DATE
     -- PAYLOAD is empty for every event in this extract, so payload-derived
     -- fields (PR merged, action, push size) are not modeled. Count by EVENT_TYPE instead.
-FROM {{ source('raw', 'github_events') }}
+FROM {{ source('landing', 'github_events') }}
 WHERE REPO_ID IS NOT NULL
 -- Raw has exact duplicate events from double ingestion; keep one per EVENT_ID
 QUALIFY ROW_NUMBER() OVER (PARTITION BY EVENT_ID ORDER BY CREATED_AT) = 1

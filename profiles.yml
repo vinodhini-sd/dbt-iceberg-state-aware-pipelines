@@ -3,11 +3,10 @@ github_insights:
   outputs:
     dev:
       type: snowflake
-      account: "{{ env_var('SNOWFLAKE_ACCOUNT', 'sfdevrel') }}"
-      user: "{{ env_var('SNOWFLAKE_USER', 'VDURAISAMY') }}"
+      account: ""
+      user: ""
       role: ACCOUNTADMIN
       warehouse: VINO_XS
       database: VINO_GITHUB_INSIGHTS
-      schema: DBT_DT_DEMO
+      schema: DBT_ICEBERG_DEMO
       threads: 4
-      authenticator: externalbrowser

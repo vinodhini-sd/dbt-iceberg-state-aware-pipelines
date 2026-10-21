@@ -26,3 +26,6 @@ SELECT
     PAYLOAD:size::NUMBER                       AS PUSH_SIZE,
     PAYLOAD:pull_request:merged::BOOLEAN       AS PR_MERGED
 FROM {{ source('raw', 'github_events') }}
+WHERE REPO_ID IS NOT NULL
+-- Raw has exact duplicate events from double ingestion; keep one per EVENT_ID
+QUALIFY ROW_NUMBER() OVER (PARTITION BY EVENT_ID ORDER BY CREATED_AT) = 1

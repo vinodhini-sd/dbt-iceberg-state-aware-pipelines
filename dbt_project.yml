@@ -21,3 +21,5 @@ models:
       +materialized: table
       +table_format: iceberg
       +external_volume: SNOWFLAKE_MANAGED
+    semantic:
+      +materialized: semantic_view

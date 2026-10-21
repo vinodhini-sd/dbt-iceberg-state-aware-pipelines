@@ -2,7 +2,7 @@ SELECT
     REPO_ID,
     REPO_NAME,
     DESCRIPTION,
-    COALESCE(LANGUAGE, 'Unknown')            AS LANGUAGE,
+    COALESCE(NULLIF(TRIM(LANGUAGE), ''), 'Unknown') AS LANGUAGE,
     ARRAY_TO_STRING(TOPICS, ',')             AS TOPICS,
     ARRAYS_OVERLAP(
         TOPICS,

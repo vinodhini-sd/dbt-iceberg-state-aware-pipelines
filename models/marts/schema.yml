@@ -36,3 +36,8 @@ models:
         data_tests: [not_null]
       - name: EVENT_HOUR
         data_tests: [not_null]
+  - name: mart_ai_repo_leaderboard
+    description: "AI repo leaderboard built FROM the semantic view, so it reuses the governed metric definitions"
+    columns:
+      - name: REPO_NAME
+        data_tests: [not_null, unique]

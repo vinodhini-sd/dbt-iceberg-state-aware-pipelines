@@ -6,6 +6,7 @@ SELECT
     COUNT_IF(EVENT_TYPE = 'PushEvent')                            AS COMMITS,
     COUNT_IF(EVENT_TYPE = 'PullRequestEvent')                     AS PULL_REQUESTS,
     COUNT_IF(EVENT_TYPE = 'IssuesEvent')                          AS ISSUE_EVENTS,
+    SUM(PUSH_SIZE)                                                AS COMMITS_PUSHED,
     COUNT_IF(EVENT_TYPE = 'IssueCommentEvent')                    AS COMMENTS_MADE,
     COUNT_IF(EVENT_TYPE = 'PullRequestReviewEvent')               AS PR_REVIEWS,
     COUNT(DISTINCT REPO_ID)                                       AS REPOS_TOUCHED,

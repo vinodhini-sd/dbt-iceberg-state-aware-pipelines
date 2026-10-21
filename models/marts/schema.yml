@@ -3,16 +3,16 @@ version: 2
 models:
   - name: mart_trending_repos
     description: "Top 500 trending repos ranked by composite score (stars*3 + forks*2 + PRs + issues)"
-    config:
-      refresh_mode: INCREMENTAL
     columns:
       - name: REPO_ID
         data_tests: [not_null, unique]
   - name: mart_org_scoreboard
     description: "Top 1000 developers ranked by weighted activity score across all repos"
     columns:
-      - name: DEVELOPER
+      - name: ACTOR_ID
         data_tests: [not_null, unique]
+      - name: DEVELOPER
+        data_tests: [not_null]
   - name: dim_repos
     description: "Repo dimension: language, topics, license, owner type, AI flag"
     columns:
@@ -25,4 +25,14 @@ models:
           column_name: "LANGUAGE || '-' || EVENT_HOUR"
     columns:
       - name: LANGUAGE
+        data_tests: [not_null]
+  - name: fct_repo_activity_hourly
+    description: "Incremental Iceberg fact: one row per repo per hour with stars, forks, PRs, pushes, contributors"
+    data_tests:
+      - unique:
+          column_name: "REPO_ID || '-' || EVENT_HOUR"
+    columns:
+      - name: REPO_ID
+        data_tests: [not_null]
+      - name: EVENT_HOUR
         data_tests: [not_null]

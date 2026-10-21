@@ -3,7 +3,7 @@
 25 minutes, 4 sections, all from the Snowsight Workspace. Everything is pre-built; show the code, run the queries live.
 
 **Setup before you start**
-- Workspace: `USER$VINOD.PUBLIC."dbt-iceberg-coco-demo"` on `main` (Changes → Pull)
+- Workspace: `USER$VINOD.PUBLIC.WEBINAR_DBT_GITHUB_INSIGHTS` on `main` (Changes → Pull)
 - Morning of the demo, run once: `EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS ARGS = 'build';`
 - Tabs open: GitHub PR #5 (Slim CI run), the Agents UI on `WEBINAR_DBT_GITHUB_INSIGHTS_AGENT`
 - Data: GH Archive, 3.76M events, one day (2026-04-01 UTC). Keep questions to hours, not weeks.

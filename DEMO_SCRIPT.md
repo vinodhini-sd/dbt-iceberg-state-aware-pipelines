@@ -51,7 +51,12 @@ SELECT SYSTEM$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET(
   'VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG');
 ```
 
-**Live in the Workspace:** run dbt → Advanced options → **Defer to Production** → pick `GITHUB_INSIGHTS_ICEBERG`, args `build --select state:modified+`. The Workspace generates the "State-Aware + Deferral" SQL from the slide.
+**Live in the Workspace**
+1. Make a one-line change, e.g. in `models/marts/mart_trending_repos.sql` add `COUNT(*) AS ACTIVE_HOURS,` below `SHORT_REPO_NAME` (without a change, `state:modified+` selects nothing).
+2. Run dbt → Advanced options → **Defer to Production** → pick `VINO_GITHUB_INSIGHTS.DBT_ICEBERG_DEMO.GITHUB_INSIGHTS_ICEBERG`.
+3. Args: `build --target ci --select state:modified+`. **Always `--target ci`** — the default `dev` target writes to the prod schema.
+4. Result: only `mart_trending_repos` + its tests build, into `DBT_ICEBERG_CI`; upstream refs resolve to prod. The Workspace generates the "State-Aware + Deferral" SQL from the slide.
+5. Discard the change afterwards (Changes → Revert).
 
 **Show GitHub PR #5** (one-line change): the Slim CI run built **1 model + 2 tests**, upstream refs resolved to prod. Runs as a key-pair service user with a scoped role.
 

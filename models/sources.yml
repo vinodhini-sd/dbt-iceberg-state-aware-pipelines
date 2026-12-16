@@ -3,7 +3,7 @@ version: 2
 sources:
   # GitHub events land here hourly. Freshness drives source_status:fresher+.
   - name: landing
-    database: VINO_GITHUB_INSIGHTS
+    database: GITHUB_INSIGHTS
     schema: WEBINAR_LANDING
     tables:
       - name: github_events
@@ -28,7 +28,7 @@ sources:
             data_tests: [not_null]
 
   - name: raw
-    database: VINO_GITHUB_INSIGHTS
+    database: GITHUB_INSIGHTS
     schema: RAW
     tables:
       - name: repo_metadata

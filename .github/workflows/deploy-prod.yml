@@ -14,7 +14,7 @@ jobs:
       SNOWFLAKE_AUTHENTICATOR: SNOWFLAKE_JWT
       SNOWFLAKE_PRIVATE_KEY_RAW: ${{ secrets.SNOWFLAKE_PRIVATE_KEY_RAW }}
       SNOWFLAKE_ROLE: DBT_ICEBERG_DEPLOYER_RL
-      SNOWFLAKE_WAREHOUSE: VINO_XS
+      SNOWFLAKE_WAREHOUSE: GITHUB_INSIGHTS_WH
     steps:
       - uses: actions/checkout@v4
       - uses: snowflakedb/snowflake-cli-action@v2.0

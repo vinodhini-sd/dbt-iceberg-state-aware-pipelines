@@ -1,5 +1,5 @@
 -- Cortex Agent over the dbt-built semantic view. Recreate after the semantic view changes.
-CREATE OR REPLACE AGENT VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS_AGENT
+CREATE OR REPLACE AGENT GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS_AGENT
   COMMENT = 'Answers questions about GitHub activity from the dbt + Iceberg semantic view'
   PROFILE = '{"display_name": "GitHub Insights"}'
   FROM SPECIFICATION
@@ -27,8 +27,8 @@ CREATE OR REPLACE AGENT VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS.WEBINAR
 
   tool_resources:
     GitHubActivity:
-      semantic_view: "VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS.SV_GITHUB_ACTIVITY"
+      semantic_view: "GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS.SV_GITHUB_ACTIVITY"
       execution_environment:
         type: "warehouse"
-        warehouse: "VINO_XS"
+        warehouse: "GITHUB_INSIGHTS_WH"
   $$;

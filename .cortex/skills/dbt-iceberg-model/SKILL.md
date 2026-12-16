@@ -18,14 +18,14 @@ Repeatable workflow for marts in this project. Follow AGENTS.md for conventions.
 3. **Add tests in `models/marts/schema.yml`.** `not_null` + `unique` on the grain (use a concatenated expression for composite keys), plus a model description.
 4. **Deploy and build in Snowflake, never locally:**
    ```sql
-   ALTER GIT REPOSITORY VINO_GITHUB_INSIGHTS.GIT.WEBINAR_DBT_GITHUB_INSIGHTS FETCH;
-   EXECUTE DBT PROJECT VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS_CI.WEBINAR_DBT_GITHUB_INSIGHTS_CI
+   ALTER GIT REPOSITORY GITHUB_INSIGHTS.GIT.WEBINAR_DBT_GITHUB_INSIGHTS FETCH;
+   EXECUTE DBT PROJECT GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS_CI.WEBINAR_DBT_GITHUB_INSIGHTS_CI
      ARGS = 'build --target ci --state ./imports/state --defer --select state:modified+'
      IMPORTS = (SYSTEM$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET(
-       'VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS') AS 'state');
+       'GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS') AS 'state');
    ```
    Work on a feature branch; CI builds into `WEBINAR_DBT_GITHUB_INSIGHTS_CI`. Never write to prod (`WEBINAR_DBT_GITHUB_INSIGHTS`) directly.
-5. **Verify** with `SHOW ICEBERG TABLES IN SCHEMA VINO_GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS_CI` and a row-count spot check against the upstream model.
+5. **Verify** with `SHOW ICEBERG TABLES IN SCHEMA GITHUB_INSIGHTS.WEBINAR_DBT_GITHUB_INSIGHTS_CI` and a row-count spot check against the upstream model.
 
 ## Gotchas
 - `table_format: iceberg` on Snowflake-managed storage needs `macros/snowflake_managed_iceberg.sql`: dbt-snowflake always emits `BASE_LOCATION`, which managed storage rejects.

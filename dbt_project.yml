@@ -11,7 +11,7 @@ flags:
 
 models:
   webinar_dbt_github_insights:
-    +snowflake_warehouse: VINO_XS
+    +snowflake_warehouse: GITHUB_INSIGHTS_WH
     staging:
       +materialized: view
     intermediate:

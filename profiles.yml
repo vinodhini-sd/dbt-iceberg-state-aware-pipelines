@@ -6,8 +6,8 @@ webinar_dbt_github_insights:
       account: ""
       user: ""
       role: DBT_ICEBERG_DEPLOYER_RL
-      warehouse: VINO_XS
-      database: VINO_GITHUB_INSIGHTS
+      warehouse: GITHUB_INSIGHTS_WH
+      database: GITHUB_INSIGHTS
       schema: WEBINAR_DBT_GITHUB_INSIGHTS
       threads: 4
     # Slim CI target: PR builds land here, unchanged upstream models defer to WEBINAR_DBT_GITHUB_INSIGHTS
@@ -16,7 +16,7 @@ webinar_dbt_github_insights:
       account: ""
       user: ""
       role: DBT_ICEBERG_DEPLOYER_RL
-      warehouse: VINO_XS
-      database: VINO_GITHUB_INSIGHTS
+      warehouse: GITHUB_INSIGHTS_WH
+      database: GITHUB_INSIGHTS
       schema: WEBINAR_DBT_GITHUB_INSIGHTS_CI
       threads: 4
